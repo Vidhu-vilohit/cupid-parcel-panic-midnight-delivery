@@ -1,0 +1,135 @@
+function love.load()
+  -- Runs once when the game starts.
+  x, y = 480, 320
+  timer=30
+  carX=0
+  carY=350
+  carSpeed=150
+end
+
+function love.update(dt)
+  
+  -- Runs every frame. dt is the time since the last frame, in seconds.
+  local speed = 250
+  if timer<=0 or delivered then return end
+  carX=carX+carSpeed*dt
+  if carX > 960 then
+  carX=-60
+end
+  if not delivered then
+    timer= math.max(0,timer-dt)
+  end
+  if love.keyboard.isDown("left") then x = x - speed * dt end
+  if love.keyboard.isDown("right") then x = x + speed * dt end
+  if love.keyboard.isDown("up") then y = y - speed * dt end
+  if love.keyboard.isDown("down") then y = y + speed * dt end
+  x=math.max(18,math.min(942,x))
+  y=math.max(18,math.min(622,y))
+  if math.abs(x-carX-30)<48 and
+    math.abs(y-carY-15)<33 then
+    timer=math.max(0,timer-5)
+    x,y=480,320
+  end
+  if math.abs(x-192.5)<25 and
+    math.abs(y-302.5)<25 then collected=true end
+  if collected and math.abs(x-795)<30 and
+    math.abs(y-305)<30 then delivered=true end
+end
+
+function love.draw()
+  -- Runs every frame after update. Draw everything here.
+  love.graphics.setColor(0.05,0.15,0.08)
+  love.graphics.rectangle("fill",0,0,960,640)
+  love.graphics.setColor(0.30,0.30,0.30)
+  love.graphics.rectangle("fill",380,0,200,640)
+  love.graphics.rectangle("fill",0,240,960,160)
+  love.graphics.setColor(1,1,1)
+  love.graphics.rectangle("fill",476,20,8,50)
+  love.graphics.rectangle("fill",476,100,8,50)
+  love.graphics.rectangle("fill",476,180,8,50)
+  love.graphics.rectangle("fill", 476,420,8,50)
+  love.graphics.rectangle("fill",476, 500, 8,50)
+  love.graphics.rectangle("fill", 476,580,8,50)
+  love.graphics.rectangle("fill",20,316,50,8)
+  love.graphics.rectangle("fill",100,316,50,8)
+  love.graphics.rectangle("fill",180,316,50,8)
+  love.graphics.rectangle("fill",260,316,50,8)
+  love.graphics.rectangle("fill",600,316,50,8)
+  love.graphics.rectangle("fill",680,316,50,8)
+  love.graphics.rectangle("fill",760,316,50,8)
+  love.graphics.rectangle("fill",840,316,50,8)
+  love.graphics.setColor(0.6,0.3,0.2)
+  love.graphics.rectangle("fill",80,80,200,120)
+  love.graphics.rectangle("fill",680,80,200,120)
+  love.graphics.rectangle("fill",80,440,200,120)
+  love.graphics.rectangle("fill",680,440,200,120)
+  love.graphics.setColor(1,0.9,0.3)
+  for i=0,3 do
+    love.graphics.rectangle("fill",100+i*45,100,20,25)
+    love.graphics.rectangle("fill",700+i*45,100,20,25)
+    love.graphics.rectangle("fill",100+i*45,460,20,25)
+    love.graphics.rectangle("fill",700+i*45,460,20,25)
+  end
+  love.graphics.setColor(0.2,0.1,0.05)
+  love.graphics.rectangle("fill",165,150,30,50)
+  love.graphics.rectangle("fill",765,150,30,50)
+  love.graphics.rectangle("fill",165,510,30,50)
+  love.graphics.rectangle("fill",765,510,30,50)
+  love.graphics.setColor(0.1,0.5,0.2)
+  love.graphics.circle("fill",40,140,22)
+  love.graphics.circle("fill",320,140,22)
+  love.graphics.circle("fill",640,140,22)
+  love.graphics.circle("fill",920,140,22)
+  love.graphics.circle("fill",40,500,22)
+  love.graphics.circle("fill",320,500,22)
+  love.graphics.circle("fill",640,500,22)
+  love.graphics.circle("fill",920,500,22)
+  love.graphics.setColor(1,1,0)
+  if not collected then
+    love.graphics.rectangle("fill",180,290,25,25)end
+  love.graphics.setColor(0,1,0)
+  love.graphics.rectangle("fill",780,290,30,30)
+  love.graphics.setColor(0.20,0.80,0.90)
+  love.graphics.circle("fill",x,y,18)
+  love.graphics.setColor(1,0,0)
+  love.graphics.rectangle("fill",carX,carY,60,30)
+  love.graphics.setColor(0.3,0.8,1)
+  love.graphics.rectangle("fill",carX+15,carY+5,25,20)
+  if collected and not delivered then
+    love.graphics.setColor(1,1,0)
+    love.graphics.rectangle("fill",x-8,y-8,16,16)
+  end
+  love.graphics.setColor(1,1,1)
+  if not collected then
+    love.graphics.print("PICKUP",165,265)
+  end
+  love.graphics.print("DELIVERY",765,265)
+  love.graphics.print("Parcel Panic-Midnight Delivery",10,10)
+  love.graphics.print("Arrow keys to move | R to restart",10,30)
+  love.graphics.print("Collect yellow and deliver to green",10,50)
+  love.graphics.print("Timer Left:",10,70)
+  love.graphics.print(math.ceil(timer),80,70)
+  if collected and not delivered then
+  
+    love.graphics.print("Parcel Collected!",400,40)
+  end
+  if timer<=0 then
+    love.graphics.print("Time Up! Press R",400,70)
+    
+    end
+    if deliverd then
+    love.graphics.print("Delivery Successful!",400,40)
+  end
+end
+function love.keypressed(key)
+if key=="r" then
+x,y=480,320
+collected=false
+delivered=false
+    timer=30
+    carX=0
+  end
+  if key == "escape" then
+    love.event.quit()
+  end
+end
