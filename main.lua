@@ -5,6 +5,12 @@ function love.load()
   carX=0
   carY=350
   carSpeed=150
+  car2X=900
+  car2Y=270
+  car2Speed=180
+  car3X=510
+  car3Y=0
+  car3Speed=120
 end
 
 function love.update(dt)
@@ -15,7 +21,16 @@ function love.update(dt)
   carX=carX+carSpeed*dt
   if carX > 960 then
   carX=-60
-end
+  end
+    car2X=car2X-car2Speed*dt
+    if car2X < -60 then
+      car2X=960
+    end
+  car3Y=car3Y+car3Speed*dt
+  if car3Y>640 then
+    car3Y=-60
+  end
+
   if not delivered then
     timer= math.max(0,timer-dt)
   end
@@ -27,6 +42,17 @@ end
   y=math.max(18,math.min(622,y))
   if math.abs(x-carX-30)<48 and
     math.abs(y-carY-15)<33 then
+    timer=math.max(0,timer-5)
+    x,y=480,320
+  end
+    
+ if math.abs(x-car2X-30)<48 and
+    math.abs(y-car2Y-15)<33 then
+    timer=math.max(0,timer-5)
+    x,y=480,320
+  end
+  if math.abs(x-car3X-15)<33 and
+    math.abs(y-car3Y-30)<48 then
     timer=math.max(0,timer-5)
     x,y=480,320
   end
@@ -95,6 +121,14 @@ function love.draw()
   love.graphics.rectangle("fill",carX,carY,60,30)
   love.graphics.setColor(0.3,0.8,1)
   love.graphics.rectangle("fill",carX+15,carY+5,25,20)
+  love.graphics.setColor(0.2,0.4,1)
+  love.graphics.rectangle("fill",car2X,car2Y,60,30)
+  love.graphics.setColor(0.7,0.9,1)
+  love.graphics.rectangle("fill",car2X+15,car2Y+5,25,20)
+  love.graphics.setColor(1,0.8,0)
+  love.graphics.rectangle("fill",car3X,car3Y,30,60)
+  love.graphics.setColor(0.7,0.9,0)
+  love.graphics.rectangle("fill",car3X+5,car3Y+15,20,25)
   if collected and not delivered then
     love.graphics.setColor(1,1,0)
     love.graphics.rectangle("fill",x-8,y-8,16,16)
@@ -128,6 +162,8 @@ collected=false
 delivered=false
     timer=30
     carX=0
+    car2X=900
+    car3Y=0
   end
   if key == "escape" then
     love.event.quit()
