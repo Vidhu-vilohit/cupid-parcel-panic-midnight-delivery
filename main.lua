@@ -2,6 +2,8 @@ function love.load()
   -- Runs once when the game starts.
   x, y = 480, 320
   timer=30
+  score=0
+  mission=1
   carX=0
   carY=350
   carSpeed=150
@@ -59,9 +61,18 @@ function love.update(dt)
   if math.abs(x-192.5)<25 and
     math.abs(y-302.5)<25 then collected=true end
   if collected and math.abs(x-795)<30 and
-    math.abs(y-305)<30 then delivered=true end
+    math.abs(y-305)<30 then
+    score=score+100
+    if mission<3 then
+      mission=mission+1
+      collected=false 
+      timer=30
+      x,y=480,320
+    else
+     delivered=true
+  end
 end
-
+end
 function love.draw()
   -- Runs every frame after update. Draw everything here.
   love.graphics.setColor(0.05,0.15,0.08)
@@ -138,21 +149,29 @@ function love.draw()
     love.graphics.print("PICKUP",165,265)
   end
   love.graphics.print("DELIVERY",765,265)
+  love.graphics.setColor(0,0,0,0.8)
+  love.graphics.rectangle("fill",5,5,330,130,8,8)
+  love.graphics.setColor(1,1,1)
   love.graphics.print("Parcel Panic-Midnight Delivery",10,10)
   love.graphics.print("Arrow keys to move | R to restart",10,30)
   love.graphics.print("Collect yellow and deliver to green",10,50)
   love.graphics.print("Timer Left:",10,70)
   love.graphics.print(math.ceil(timer),80,70)
-  if collected and not delivered then
+  love.graphics.print("Score:"..score,10,90)
+  love.graphics.print("Mission:"..mission.."/3",10,110)
+  
+  if collected and not delivered then 
   
     love.graphics.print("Parcel Collected!",400,40)
   end
-  if timer<=0 then
+  if timer<0 then
     love.graphics.print("Time Up! Press R",400,70)
     
     end
-    if deliverd then
-    love.graphics.print("Delivery Successful!",400,40)
+    if delivered then
+    love.graphics.print("All 3 Missions Completed!",350,40)
+    love.graphics.print("Final Score:"..score,400,60)
+    love.graphics.print("Press R to Play Again",380,30)
   end
 end
 function love.keypressed(key)
@@ -161,6 +180,8 @@ x,y=480,320
 collected=false
 delivered=false
     timer=30
+    score=0
+    mission=1
     carX=0
     car2X=900
     car3Y=0
