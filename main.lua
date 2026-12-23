@@ -1,8 +1,17 @@
+local paused = false
+local highScore = 0
+
+local stamina =100 
+
+
 function love.load()
+  
   -- Runs once when the game starts.
   x, y = 480, 320
   timer=30
   score=0
+  stamina = 100
+  state="title"
   mission=1
   carX=0
   carY=350
@@ -16,9 +25,23 @@ function love.load()
 end
 
 function love.update(dt)
+  if paused then
+    return
+  end
+  if state == "title" then return end
   
   -- Runs every frame. dt is the time since the last frame, in seconds.
   local speed = 250
+  if love.keyboard.isDown("Ishift", "rshift") and
+    stamina > 0 then 
+    speed = speed *2
+    stamina = math.max(0,stamina - 25 * dt)
+  else
+    stamina = math.min(100, stamina + 15 * dt )
+  end
+    
+  
+ 
   if timer<=0 or delivered then return end
   carX=carX+carSpeed*dt
   if carX > 960 then
@@ -60,11 +83,18 @@ function love.update(dt)
   end
   if math.abs(x-192.5)<25 and
     math.abs(y-302.5)<25 then collected=true end
-  if collected and math.abs(x-795)<30 and
+  if collected and math.abs(x-795)<30 and 
     math.abs(y-305)<30 then
-    score=score+100
+    score=score+100 +math.floor(timer)*2
+    
+    if score > highScore then
+      highScore = score
+    end
     if mission<3 then
       mission=mission+1
+      carSpeed=carSpeed +30
+      car2Speed=car2Speed+30
+      car3Speed=car3Speed+30
       collected=false 
       timer=30
       x,y=480,320
@@ -74,6 +104,27 @@ function love.update(dt)
 end
 end
 function love.draw()
+  if paused then
+    love.graphics.clear(0.05,0.05,0.15)
+    love.graphics.setColor(1,0.8,0)
+    love.graphicw.print("PAUSED",390,280,0,4,4)
+    love.graphics.setColor(1,1,1)
+    love.graphics.print("Press P to Resume",370,360,0,2,2)
+    return
+  end
+  if state == "title" then
+    love.graphics.clear(0.03,0.06,0.12)
+    love.graphics.setColor(1,0.8,0.2) 
+    love.graphics.rectangle("line",30,30,900,5,80)
+    love.graphics.setFont(love.graphics.newFont(32))
+    love.graphics.setColor(1,0.8,0.2)
+    love.graphics.printf("Parcel Panic : Midnight Delivery",0,250,960,"center")
+    love.graphics.setColor(1,1,1)
+    love.graphics.setFont(love.graphics.newFont(12))
+    love.graphics.printf("Press SPACE to Start",0,320,960,"center")
+    love.graphics.printf("Avoid cars and deliver 3 parcels!",0,380,960,"center")
+    return
+  end
   -- Runs every frame after update. Draw everything here.
   love.graphics.setColor(0.05,0.15,0.08)
   love.graphics.rectangle("fill",0,0,960,640)
@@ -140,6 +191,20 @@ function love.draw()
   love.graphics.rectangle("fill",car3X,car3Y,30,60)
   love.graphics.setColor(0.7,0.9,0)
   love.graphics.rectangle("fill",car3X+5,car3Y+15,20,25)
+  love.graphics.setColor(1,0.8,0)
+  love.graphics.print("High Score:"..highScore,730,20,0,1.5,1.5)
+  love.graphics.setColor(1,1,1) 
+  love.graphics.setColor(0.2,0.2,0.2)
+  love.graphics.rectangle("fill",750,70,150,12)
+  if stamina < 25  then  
+  love.graphics.setColor(1,0,0)
+  else
+    love.graphics.setColor(0.1,0)
+  end
+  love.graphics.rectangle("fill",750,70,stamina*1.5,12)
+  love.graphics.setColor(1,1,1)
+  love.graphics.print(" STAMINA:" ..math.floor(stamina).."%" ,750,50)
+  
   if collected and not delivered then
     love.graphics.setColor(1,1,0)
     love.graphics.rectangle("fill",x-8,y-8,16,16)
@@ -153,7 +218,7 @@ function love.draw()
   love.graphics.rectangle("fill",5,5,330,130,8,8)
   love.graphics.setColor(1,1,1)
   love.graphics.print("Parcel Panic-Midnight Delivery",10,10)
-  love.graphics.print("Arrow keys to move | R to restart",10,30)
+  love.graphics.print("Arrows: Move | Shift:Sprint | R:restart",10,30)
   love.graphics.print("Collect yellow and deliver to green",10,50)
   love.graphics.print("Timer Left:",10,70)
   love.graphics.print(math.ceil(timer),80,70)
@@ -164,8 +229,11 @@ function love.draw()
   
     love.graphics.print("Parcel Collected!",400,40)
   end
-  if timer<0 then
-    love.graphics.print("Time Up! Press R",400,70)
+  if timer<0  and not delivered then 
+    love.graphics.setColor(1,0,0)
+    love.graphics.print("GAME OVER",370,280,0,3,3)
+    love.graphics.setColor(1,1,1)
+    love.graphics.print("Press R to Restart",400,340,0,1.5,1.5)
     
     end
     if delivered then
@@ -175,6 +243,17 @@ function love.draw()
   end
 end
 function love.keypressed(key)
+  if key == "p" and state == "play"
+    and timer > 0 and not delivered then 
+    paused = not paused 
+  end
+
+  if key == "r" then
+    paused = false
+  end
+  if key == "space" and state == "title" then
+    state = "play" 
+  end
 if key=="r" then
 x,y=480,320
 collected=false
